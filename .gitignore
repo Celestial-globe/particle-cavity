@@ -1,0 +1,5 @@
+*.exe
+*.o
+*.zip
+settings.ini
+debug.log

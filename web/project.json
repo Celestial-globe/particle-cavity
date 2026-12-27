@@ -1,0 +1,316 @@
+{
+  "file": "index.html",
+  "preview": "preview.jpg",
+  "title": "Particle Cavity / 粒子の空洞",
+  "type": "web",
+  "tags": [
+    "Abstract"
+  ],
+  "general": {
+    "supportsaudioprocessing": true,
+    "properties": {
+      "schemecolor": {
+        "order": 0,
+        "text": "ui_browse_properties_scheme_color",
+        "type": "color",
+        "value": "0 0 0"
+      },
+      "scene": {
+        "order": 1,
+        "index": 1,
+        "text": "user_scene",
+        "type": "combo",
+        "value": "0",
+        "options": [
+          {
+            "label": "user_scene_0",
+            "value": "0"
+          },
+          {
+            "label": "user_scene_1",
+            "value": "1"
+          },
+          {
+            "label": "user_scene_2",
+            "value": "2"
+          },
+          {
+            "label": "user_scene_3",
+            "value": "3"
+          },
+          {
+            "label": "user_scene_4",
+            "value": "4"
+          },
+          {
+            "label": "user_scene_5",
+            "value": "5"
+          },
+          {
+            "label": "user_scene_6",
+            "value": "6"
+          },
+          {
+            "label": "user_scene_7",
+            "value": "7"
+          },
+          {
+            "label": "user_scene_8",
+            "value": "8"
+          }
+        ]
+      },
+      "palette": {
+        "order": 2,
+        "index": 2,
+        "text": "user_palette",
+        "type": "combo",
+        "value": "0",
+        "options": [
+          {
+            "label": "user_palette_0",
+            "value": "0"
+          },
+          {
+            "label": "user_palette_1",
+            "value": "1"
+          },
+          {
+            "label": "user_palette_2",
+            "value": "2"
+          },
+          {
+            "label": "user_palette_3",
+            "value": "3"
+          },
+          {
+            "label": "user_palette_4",
+            "value": "4"
+          },
+          {
+            "label": "user_palette_5",
+            "value": "5"
+          },
+          {
+            "label": "user_palette_6",
+            "value": "6"
+          },
+          {
+            "label": "user_palette_7",
+            "value": "7"
+          },
+          {
+            "label": "user_palette_8",
+            "value": "8"
+          }
+        ]
+      },
+      "shape": {
+        "order": 3,
+        "index": 3,
+        "text": "user_shape",
+        "type": "slider",
+        "value": 4,
+        "min": 1,
+        "max": 9999,
+        "fraction": false,
+        "editable": true
+      },
+      "audio": {
+        "order": 4,
+        "index": 4,
+        "text": "user_audio",
+        "type": "slider",
+        "value": 1,
+        "min": 0,
+        "max": 2,
+        "fraction": true,
+        "precision": 2,
+        "editable": true
+      },
+      "cycle": {
+        "order": 5,
+        "index": 5,
+        "text": "user_cycle",
+        "type": "slider",
+        "value": 0,
+        "min": 0,
+        "max": 60,
+        "fraction": false,
+        "editable": true
+      },
+      "count": {
+        "order": 6,
+        "index": 6,
+        "text": "user_count",
+        "type": "slider",
+        "value": 2,
+        "min": 0.5,
+        "max": 12,
+        "fraction": true,
+        "precision": 2,
+        "editable": true
+      },
+      "speed": {
+        "order": 7,
+        "index": 7,
+        "text": "user_speed",
+        "type": "slider",
+        "value": 1,
+        "min": 0,
+        "max": 4,
+        "fraction": true,
+        "precision": 2,
+        "editable": true
+      },
+      "expo": {
+        "order": 8,
+        "index": 8,
+        "text": "user_expo",
+        "type": "slider",
+        "value": 1,
+        "min": 0.2,
+        "max": 4,
+        "fraction": true,
+        "precision": 3,
+        "editable": true
+      },
+      "keep": {
+        "order": 9,
+        "index": 9,
+        "text": "user_keep",
+        "type": "slider",
+        "value": 60,
+        "min": 0,
+        "max": 97,
+        "fraction": false,
+        "editable": true
+      },
+      "warp": {
+        "order": 10,
+        "index": 10,
+        "text": "user_warp",
+        "type": "slider",
+        "value": 1,
+        "min": 0,
+        "max": 2.5,
+        "fraction": true,
+        "precision": 3,
+        "editable": true
+      },
+      "hole": {
+        "order": 11,
+        "index": 11,
+        "text": "user_hole",
+        "type": "slider",
+        "value": 1,
+        "min": 0.6,
+        "max": 1.25,
+        "fraction": true,
+        "precision": 3,
+        "editable": true
+      },
+      "zoom": {
+        "order": 12,
+        "index": 12,
+        "text": "user_zoom",
+        "type": "slider",
+        "value": 1,
+        "min": 0.5,
+        "max": 4,
+        "fraction": true,
+        "precision": 3,
+        "editable": true
+      },
+      "gravity": {
+        "order": 13,
+        "index": 13,
+        "text": "user_gravity",
+        "type": "slider",
+        "value": 0.7,
+        "min": 0,
+        "max": 1.2,
+        "fraction": true,
+        "precision": 3,
+        "editable": true
+      },
+      "info": {
+        "order": 14,
+        "index": 14,
+        "text": "user_info",
+        "type": "bool",
+        "value": false
+      }
+    },
+    "localization": {
+      "en-us": {
+        "user_scene_0": "Cavity Resonance",
+        "user_scene_1": "Event Horizon",
+        "user_scene_2": "Web Corridor",
+        "user_scene_3": "Fiber Rings",
+        "user_scene_4": "Black Sun",
+        "user_scene_5": "Ring of Fire",
+        "user_scene_6": "Celestial Globe",
+        "user_scene_7": "Fractal Flame",
+        "user_scene_8": "Strange Attractor",
+        "user_scene": "Profile",
+        "user_palette_0": "Profile default",
+        "user_palette_1": "Gold and violet",
+        "user_palette_2": "Ice",
+        "user_palette_3": "Fire",
+        "user_palette_4": "Monochrome",
+        "user_palette_5": "Jade",
+        "user_palette_6": "Cherry blossom",
+        "user_palette_7": "Deep sea",
+        "user_palette_8": "Neon",
+        "user_palette": "Palette",
+        "user_shape": "Shape number",
+        "user_audio": "Reaction to sound",
+        "user_cycle": "Change automatically (minutes, 0 = never)",
+        "user_count": "Particles (millions)",
+        "user_speed": "Speed",
+        "user_expo": "Brightness",
+        "user_keep": "Trails (%)",
+        "user_warp": "Distortion",
+        "user_hole": "Cavity size",
+        "user_zoom": "Zoom",
+        "user_gravity": "Mouse gravity",
+        "user_info": "Show fps"
+      },
+      "ja-jp": {
+        "user_scene_0": "空洞共振",
+        "user_scene_1": "事象の地平線",
+        "user_scene_2": "網の回廊",
+        "user_scene_3": "年輪の繊維",
+        "user_scene_4": "黒い太陽",
+        "user_scene_5": "火の輪",
+        "user_scene_6": "天球儀",
+        "user_scene_7": "フラクタルの炎",
+        "user_scene_8": "奇妙なアトラクター",
+        "user_scene": "プロファイル",
+        "user_palette_0": "プロファイルの標準",
+        "user_palette_1": "金と紫",
+        "user_palette_2": "氷",
+        "user_palette_3": "火",
+        "user_palette_4": "白黒",
+        "user_palette_5": "翡翠",
+        "user_palette_6": "桜",
+        "user_palette_7": "深海",
+        "user_palette_8": "ネオン",
+        "user_palette": "配色",
+        "user_shape": "形（番号）",
+        "user_audio": "音への反応",
+        "user_cycle": "自動で切り替え（分、0=しない）",
+        "user_count": "粒子数（百万）",
+        "user_speed": "速さ",
+        "user_expo": "明るさ",
+        "user_keep": "残像（%）",
+        "user_warp": "ゆがみ",
+        "user_hole": "空洞の大きさ",
+        "user_zoom": "拡大",
+        "user_gravity": "マウスの重力",
+        "user_info": "fpsを表示"
+      }
+    }
+  }
+}

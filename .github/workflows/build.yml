@@ -1,0 +1,32 @@
+name: build
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends g++-mingw-w64-x86-64
+      - run: ./build.sh
+      - run: |
+          mkdir ParticleCavity
+          cp ParticleCavity.exe README.md README.ja.md LICENSE ParticleCavity/
+          zip -r ParticleCavity.zip ParticleCavity
+          sha256sum ParticleCavity.zip ParticleCavity.exe | tee SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ParticleCavity
+          path: ParticleCavity/
+      - if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          { cat docs/release-notes.md; echo; echo '```'; cat SHA256SUMS.txt; echo '```'; } > notes.md
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --verify-tag --title "Particle Cavity $GITHUB_REF_NAME"
+          gh release upload "$GITHUB_REF_NAME" ParticleCavity.zip SHA256SUMS.txt --clobber
+          gh release edit "$GITHUB_REF_NAME" --notes-file notes.md
