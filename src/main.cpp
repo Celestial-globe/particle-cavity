@@ -25,36 +25,22 @@ using std::min;using std::max;
 #endif
 #define REL(p) do{if(p){(p)->Release();(p)=0;}}while(0)
 
-struct Cfg{float count,speed,expo,keep,warp,hole,zoom,gravity,shape,fps,height,monitor,covered,battery,method,lowmem,compact,scene,palette,cycle,lang,audio;} S;
+#include "settings.h"
 #include "strings_en.h"
 static bool english(){return S.lang==2||(S.lang==0&&PRIMARYLANGID(GetUserDefaultUILanguage())!=LANG_JAPANESE);}
 static const wchar_t*tr(const wchar_t*j){if(english())for(auto&e:EN)if(!wcscmp(e[0],j))return e[1];return j;}
 static void add(HMENU m,UINT f,UINT_PTR id,const wchar_t*t){AppendMenuW(m,f,id,t?tr(t):0);}
-struct Key{const wchar_t*k;float Cfg::*m;float def,lo,hi;const wchar_t*note;};
-static const Key K[]={
- {L"particles",&Cfg::count,200,10,2000,L"粒子数 (万)"},{L"fps",&Cfg::fps,30,5,240,L"1秒あたりの描画回数"},
- {L"height",&Cfg::height,1440,240,4320,L"描画する短辺の画素数の上限。下げるとVRAMとGPU負荷が減る"},
- {L"speed",&Cfg::speed,1,0,4,L"速さ"},{L"brightness",&Cfg::expo,1,.2f,4,L"明るさ"},{L"trails",&Cfg::keep,60,0,97,L"残像 (%)"},
- {L"distortion",&Cfg::warp,1,0,2.5f,L"ゆがみ"},{L"cavity",&Cfg::hole,1,.6f,1.25f,L"空洞の大きさ"},{L"zoom",&Cfg::zoom,1,.5f,8,L"拡大"},
- {L"gravity",&Cfg::gravity,.7f,0,1.2f,L"マウスの重力"},{L"shape",&Cfg::shape,4,1,9999,L"形の番号"},
- {L"monitor",&Cfg::monitor,0,0,15,L"表示するモニター (0=メイン, 1から順番)"},
- {L"pause_covered",&Cfg::covered,1,0,1,L"全画面や最大化のウィンドウで隠れたら止める (1=はい)"},{L"pause_battery",&Cfg::battery,0,0,1,L"バッテリー駆動中は止める (1=はい)"},
- {L"method",&Cfg::method,0,0,4,L"表示方式 (0=自動, 1=DirectComposition, 2=レイヤーウィンドウ, 3=WorkerWの子, 4=従来方式)"},
- {L"lowmem",&Cfg::lowmem,1,0,1,L"ドライバーの補助スレッドを止めてRAMを減らす (1=はい)"},
- {L"compact",&Cfg::compact,0,0,1,L"積算用の画像を半分の容量にする (1=はい)。粒子が多いと色や明るさが少し変わる"},
- {L"scene",&Cfg::scene,0,0,8,L"プロファイル (0=空洞共振 1=事象の地平線 2=網の回廊 3=年輪の繊維 4=黒い太陽 5=火の輪 6=天球儀 7=フラクタルの炎 8=奇妙なアトラクター)"},
- {L"palette",&Cfg::palette,0,0,8,L"配色 (0=プロファイルの標準 1=金と紫 2=氷 3=火 4=白黒 5=翡翠 6=桜 7=深海 8=ネオン)"},
- {L"cycle",&Cfg::cycle,0,0,1440,L"この分数ごとにプロファイルと形を自動で変える (0=変えない)"},
- {L"language",&Cfg::lang,0,0,2,L"言語 (0=自動 1=日本語 2=English)"},
- {L"audio",&Cfg::audio,0,0,2,L"PCで鳴っている音への反応の強さ (0=反応しない, 1=標準, 2=強い)"}};
-static const int NK=sizeof K/sizeof*K;
 static wchar_t gExe[MAX_PATH],gIni[MAX_PATH];
 static FILETIME gStamp;
 
 static void saveCfg(){
   FILE*f=_wfopen(gIni,L"wb");if(!f)return;const wchar_t bom=0xFEFF;fwrite(&bom,2,1,f);wchar_t b[512];
   int n=swprintf(b,512,L"%ls",tr(L"; 粒子の空洞 設定。保存すると動作中でもすぐ反映されます\r\n[settings]\r\n"));fwrite(b,2,n,f);
-  for(int i=0;i<NK;i++){n=swprintf(b,512,L"; %ls\r\n%ls=%g\r\n",tr(K[i].note),K[i].k,(double)(S.*K[i].m));fwrite(b,2,n,f);}
+  for(int i=0;i<NK;i++){const Key&k=K[i];n=swprintf(b,512,L"; %ls",tr(k.note));
+    if(isSwitch(k))n+=swprintf(b+n,512-n,L" (%ls)",tr(L"1=はい, 0=いいえ"));
+    else{const wchar_t*p=L" (";for(int q=0;q<k.n;q++)if(k.o[q].name){n+=swprintf(b+n,512-n,L"%ls%g=%ls",p,(double)k.o[q].v,tr(k.o[q].name));p=L", ";}
+      if(*p==L',')n+=swprintf(b+n,512-n,L")");if((!k.n||!k.o[k.n-1].name||k.hi!=k.o[k.n-1].v||k.o==oAudio))n+=swprintf(b+n,512-n,L" [%g - %g]",(double)k.lo,(double)k.hi);}
+    n+=swprintf(b+n,512-n,L"\r\n%ls=%g\r\n",k.k,(double)(S.*k.m));fwrite(b,2,n,f);}
   fclose(f);
 }
 // 診断ログ。起動ごとに書き直す
@@ -69,8 +55,6 @@ static void loadCfg(){
 }
 
 // ---- プロファイルと配色 ----
-static const wchar_t*const Scenes[]={L"空洞共振",L"事象の地平線",L"網の回廊",L"年輪の繊維",L"黒い太陽",L"火の輪",L"天球儀",L"フラクタルの炎",L"奇妙なアトラクター"};
-static const wchar_t*const Pals[]={L"プロファイルの標準",L"金と紫",L"氷",L"火",L"白黒",L"翡翠",L"桜",L"深海",L"ネオン"};
 static const struct{const BYTE*p;SIZE_T n;}VS[]={{scene0_,sizeof scene0_},{scene1_,sizeof scene1_},{scene2_,sizeof scene2_},{scene3_,sizeof scene3_},{scene4_,sizeof scene4_},{scene5_,sizeof scene5_},{scene6_,sizeof scene6_},{scene7_,sizeof scene7_},{scene8_,sizeof scene8_}};
 static const int NS=9;static int gScene=-1;
 // 0番はプロファイル別の標準。各配色は 主役 / 明部 / 脇役 の3色
@@ -220,48 +204,52 @@ static bool covered(){
 }
 
 // ---- 通知領域 ----
-enum{WM_TRAY=WM_APP+1,ID_PAUSE=1,ID_NEXT,ID_CFG,ID_AUTO,ID_QUIT,ID_LOG,ID_M=20,ID_S=40,ID_P=60,ID_C=8000,ID_L=80,ID_A=90,ID_H=3000,ID_N=100,ID_F=200};
-static const int Cs[]={0,5,15,60},Hs[]={720,1080,1440,2160},Ns[]={50,100,200,400},Fs[]={15,30,60};
+enum{WM_TRAY=WM_APP+1,ID_PAUSE=1,ID_NEXT,ID_PREV1,ID_NEXT1,ID_CFG,ID_AUTO,ID_RESET,ID_LOG,ID_QUIT,ID_KEY=1000,PER=32}; // 設定項目は ID_KEY + 行番号*PER + 選択肢
 static bool gPause,gLock,gRestart;static UINT gTaskbar;static NOTIFYICONDATAW nid;static HANDLE gMutex;
 static const wchar_t RUN[]=L"Software\\Microsoft\\Windows\\CurrentVersion\\Run",NAME[]=L"ParticleCavity";
 static bool autoOn(){return RegGetValueW(HKEY_CURRENT_USER,RUN,NAME,RRF_RT_REG_SZ,0,0,0)==0;}
 static int newShape(){return 1+(int)((GetTickCount()*2654435769u>>8)%9999);}
+static void valueText(const Key&k,float v,wchar_t*b,int n){ // 値の表示。選択肢に名前があればそれを使う
+  for(int i=0;i<k.n;i++)if(k.o[i].name&&fabsf(k.o[i].v-v)<1e-4f){swprintf(b,n,L"%ls",tr(k.o[i].name));return;}
+  if(k.m==&Cfg::count&&english())swprintf(b,n,L"%g million",v/100.);
+  else if(k.m==&Cfg::monitor&&v==0)swprintf(b,n,L"%ls",tr(L"メイン"));
+  else if(k.m==&Cfg::cycle)swprintf(b,n,tr(L"%g分ごと"),(double)v);
+  else swprintf(b,n,L"%g%ls",(double)v,k.unit?k.unit:L"");
+}
+static void addKey(HMENU m,int row){
+  const Key&k=K[row];float v=S.*k.m;UINT id=ID_KEY+row*PER;wchar_t b[96],t[192];
+  if(isSwitch(k)){add(m,v>=.5f?MF_CHECKED:0,id,k.label);return;}
+  HMENU s=CreatePopupMenu();bool hit=false;
+  if(k.m==&Cfg::shape){add(s,0,ID_NEXT,L"別の形");add(s,0,ID_PREV1,L"1つ前の番号");add(s,0,ID_NEXT1,L"1つ次の番号");hit=true;}
+  else{int n=k.m==&Cfg::monitor?GetSystemMetrics(SM_CMONITORS)+1:k.n;
+    for(int i=0;i<n;i++){float o=k.o?k.o[i].v:(float)i;bool on=fabsf(o-v)<1e-4f;hit|=on;valueText(k,o,b,96);
+      if(k.m==&Cfg::method){swprintf(t,192,i?L"%d: %ls":tr(L"%d: %ls (現在は%d)"),i,b,gMethod);wcscpy(b,t);}
+      AppendMenuW(s,on?MF_CHECKED:0,id+i,b);}}
+  valueText(k,v,b,96);if(!hit){AppendMenuW(s,MF_SEPARATOR,0,0);swprintf(t,192,L"%ls (settings.ini)",b);AppendMenuW(s,MF_CHECKED|MF_GRAYED,0,t);} // 選択肢にない値をファイルで指定したとき
+  swprintf(t,192,L"%ls: %ls",tr(k.label),b);AppendMenuW(m,MF_POPUP,(UINT_PTR)s,t);
+}
 static void menu(){
-  HMENU m=CreatePopupMenu(),n=CreatePopupMenu(),f=CreatePopupMenu();wchar_t b[64];
-  for(int v:Ns){if(english())swprintf(b,64,L"%g million",v/100.);else swprintf(b,64,L"%d万",v);add(n,v==(int)S.count?MF_CHECKED:0,ID_N+v,b);}
-  for(int v:Fs){swprintf(b,64,L"%d fps",v);add(f,v==(int)S.fps?MF_CHECKED:0,ID_F*10+v,b);}
-  HMENU hm=CreatePopupMenu();for(int v:Hs){swprintf(b,64,L"%d",v);add(hm,v==(int)S.height?MF_CHECKED:0,ID_H+v,b);}
+  HMENU m=CreatePopupMenu(),g[4]={m,CreatePopupMenu(),CreatePopupMenu(),CreatePopupMenu()};
   add(m,MF_GRAYED,0,nid.szTip);add(m,MF_SEPARATOR,0,0);
-  HMENU sm=CreatePopupMenu(),pm=CreatePopupMenu(),cm=CreatePopupMenu();
-  for(int i=0;i<NS;i++)add(sm,i==(int)S.scene?MF_CHECKED:0,ID_S+i,Scenes[i]);for(int i=0;i<9;i++)add(pm,i==(int)S.palette?MF_CHECKED:0,ID_P+i,Pals[i]);
-  for(int v:Cs){if(v)swprintf(b,64,tr(L"%d分ごと"),v);else wcscpy(b,L"変えない");add(cm,v==(int)S.cycle?MF_CHECKED:0,ID_C+v,b);}
-  add(m,MF_POPUP,(UINT_PTR)sm,L"プロファイル");add(m,MF_POPUP,(UINT_PTR)pm,L"配色");add(m,MF_POPUP,(UINT_PTR)cm,L"自動で切り替え");
-  HMENU am=CreatePopupMenu();static const wchar_t*const As[]={L"反応しない",L"標準",L"強い"};for(int i=0;i<3;i++)add(am,i==(int)S.audio?MF_CHECKED:0,ID_A+i,As[i]);add(m,MF_POPUP,(UINT_PTR)am,L"音に反応");
-  add(m,gPause?MF_CHECKED:0,ID_PAUSE,L"一時停止");add(m,0,ID_NEXT,L"別の形");
-  add(m,MF_POPUP,(UINT_PTR)n,L"粒子数");add(m,MF_POPUP,(UINT_PTR)f,L"フレームレート");add(m,MF_POPUP,(UINT_PTR)hm,L"解像度 (短辺)");
-  HMENU me=CreatePopupMenu();static const wchar_t*const Ms[]={L"自動",L"1: DirectComposition",L"2: レイヤーウィンドウ",L"3: WorkerWの子",L"4: 従来方式"};
-  for(int i=0;i<5;i++){swprintf(b,64,i?L"%ls":tr(L"%ls (現在は方式%d)"),tr(Ms[i]),gMethod);add(me,i==(int)S.method?MF_CHECKED:0,ID_M+i,b);}
-  add(m,MF_POPUP,(UINT_PTR)me,L"表示方式 (壁紙が見えないとき)");add(m,0,ID_LOG,L"診断ログを開く");add(m,0,ID_CFG,L"設定ファイルを開く");add(m,autoOn()?MF_CHECKED:0,ID_AUTO,L"Windowsの起動時に開始");
-  HMENU lm=CreatePopupMenu();static const wchar_t*const Ls[]={L"自動",L"日本語",L"English"};for(int i=0;i<3;i++)add(lm,i==(int)S.lang?MF_CHECKED:0,ID_L+i,Ls[i]);add(m,MF_POPUP,(UINT_PTR)lm,L"言語 / Language");
-  add(m,MF_SEPARATOR,0,0);add(m,0,ID_QUIT,L"終了");
+  for(int i=0;i<NK;i++)addKey(g[K[i].g],i);
+  add(g[SYSTEM],MF_SEPARATOR,0,0);add(g[SYSTEM],autoOn()?MF_CHECKED:0,ID_AUTO,L"Windowsの起動時に開始");add(g[SYSTEM],0,ID_LOG,L"診断ログを開く");
+  add(m,MF_SEPARATOR,0,0);add(m,MF_POPUP,(UINT_PTR)g[LOOK],L"見た目と動き");add(m,MF_POPUP,(UINT_PTR)g[LOAD],L"画質と負荷");add(m,MF_POPUP,(UINT_PTR)g[SYSTEM],L"システム");
+  add(m,MF_SEPARATOR,0,0);add(m,0,ID_NEXT,L"別の形");add(m,gPause?MF_CHECKED:0,ID_PAUSE,L"一時停止");
+  add(m,MF_SEPARATOR,0,0);add(m,0,ID_CFG,L"設定ファイルを開く");add(m,0,ID_RESET,L"すべて初期値に戻す");add(m,0,ID_QUIT,L"終了");
   POINT p;GetCursorPos(&p);SetForegroundWindow(gCtl);int id=TrackPopupMenu(m,TPM_RETURNCMD|TPM_RIGHTBUTTON,p.x,p.y,0,gCtl,0);DestroyMenu(m);
-  bool save=false;
-  if(id==ID_PAUSE)gPause=!gPause;
-  else if(id==ID_NEXT){S.shape=(float)newShape();save=true;}
-  else if(id==ID_CFG)ShellExecuteW(0,L"open",L"notepad.exe",gIni,0,SW_SHOW);
-  else if(id==ID_LOG)ShellExecuteW(0,L"open",L"notepad.exe",gLog,0,SW_SHOW);
-  else if(id>=ID_S&&id<ID_S+NS){S.scene=(float)(id-ID_S);save=true;}
-  else if(id>=ID_A&&id<ID_A+3){S.audio=(float)(id-ID_A);save=true;}
-  else if(id>=ID_L&&id<ID_L+3){S.lang=(float)(id-ID_L);save=true;}
-  else if(id>=ID_P&&id<ID_P+9){S.palette=(float)(id-ID_P);save=true;}
-  else if(id>=ID_C){S.cycle=(float)(id-ID_C);save=true;}
-  else if(id>=ID_M&&id<ID_M+5){S.method=(float)(id-ID_M);save=gRestart=true;}
-  else if(id==ID_AUTO){if(autoOn())RegDeleteKeyValueW(HKEY_CURRENT_USER,RUN,NAME);else{wchar_t q[MAX_PATH+4];swprintf(q,MAX_PATH+4,L"\"%ls\"",gExe);
-    RegSetKeyValueW(HKEY_CURRENT_USER,RUN,NAME,REG_SZ,q,(DWORD)(wcslen(q)+1)*2);}}
-  else if(id==ID_QUIT)PostQuitMessage(0);
-  else if(id>ID_H){S.height=(float)(id-ID_H);save=true;}
-  else if(id>ID_F*10){S.fps=(float)(id-ID_F*10);save=true;}
-  else if(id>ID_N){S.count=(float)(id-ID_N);save=true;}
+  bool save=true;
+  if(id>=ID_KEY&&id<ID_KEY+NK*PER){const Key&k=K[(id-ID_KEY)/PER];int i=(id-ID_KEY)%PER;S.*k.m=isSwitch(k)?(S.*k.m>=.5f?0.f:1.f):k.o?k.o[i].v:(float)i;}
+  else if(id==ID_NEXT)S.shape=(float)newShape();
+  else if(id==ID_PREV1)S.shape=S.shape>1?S.shape-1:9999;
+  else if(id==ID_NEXT1)S.shape=S.shape<9999?S.shape+1:1;
+  else if(id==ID_RESET){if(MessageBoxW(gCtl,tr(L"すべての設定を初期値に戻しますか？"),tr(L"粒子の空洞"),MB_OKCANCEL|MB_ICONQUESTION)==IDOK)for(int i=0;i<NK;i++)S.*K[i].m=K[i].def;else save=false;}
+  else{save=false;
+    if(id==ID_PAUSE)gPause=!gPause;
+    else if(id==ID_CFG)ShellExecuteW(0,L"open",L"notepad.exe",gIni,0,SW_SHOW);
+    else if(id==ID_LOG)ShellExecuteW(0,L"open",L"notepad.exe",gLog,0,SW_SHOW);
+    else if(id==ID_AUTO){if(autoOn())RegDeleteKeyValueW(HKEY_CURRENT_USER,RUN,NAME);else{wchar_t q[MAX_PATH+4];swprintf(q,MAX_PATH+4,L"\"%ls\"",gExe);
+      RegSetKeyValueW(HKEY_CURRENT_USER,RUN,NAME,REG_SZ,q,(DWORD)(wcslen(q)+1)*2);}}
+    else if(id==ID_QUIT)PostQuitMessage(0);}
   if(save)saveCfg();
 }
 static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
@@ -310,14 +298,16 @@ int WINAPI WinMain(HINSTANCE hi,HINSTANCE,LPSTR,int){
   nid.cbSize=sizeof nid;nid.hWnd=gCtl;nid.uID=1;nid.uFlags=NIF_MESSAGE|NIF_ICON|NIF_TIP;nid.uCallbackMessage=WM_TRAY;nid.hIcon=(HICON)LoadImageW(hi,MAKEINTRESOURCEW(1),IMAGE_ICON,16,16,0);
   wcscpy(nid.szTip,tr(L"粒子の空洞"));Shell_NotifyIconW(NIM_ADD,&nid);
   HANDLE tm=CreateWaitableTimerExW(0,0,CREATE_WAITABLE_TIMER_HIGH_RESOLUTION,TIMER_ALL_ACCESS);if(!tm)tm=CreateWaitableTimerW(0,FALSE,0);
-  int fixes=0;HRESULT lastHr=S_OK;double t1=now();bool tree=false,logged=false;double turn=t1;double last=now(),next=last,chk=0,stat=last,T=0,seen=-9;float px=0,py=0,pull=0,cap=1e9f;int n=0,slow=0;bool idle=false;POINT old;GetCursorPos(&old);MSG m;
+  Cfg A=S;int fixes=0;HRESULT lastHr=S_OK;double t1=now();bool tree=false,logged=false;double turn=t1;double last=now(),next=last,chk=0,stat=last,T=0,seen=-9;float px=0,py=0,pull=0,cap=1e9f;int n=0,slow=0;bool idle=false;POINT old;GetCursorPos(&old);MSG m;
   for(;;){
     while(PeekMessageW(&m,0,0,0,PM_REMOVE)){if(m.message==WM_QUIT)goto end;TranslateMessage(&m);DispatchMessageW(&m);}
     double t=now();
     if(t-chk>.25){chk=t;SYSTEM_POWER_STATUS ps={};if(S.battery)GetSystemPowerStatus(&ps);
       bool was=idle;idle=gPause||gLock||covered()||(S.battery&&ps.ACLineStatus==0);
       if(idle&&!was){stat=0;gAudio.stop();}if(!idle&&was){stat=last=next=t;n=0;}
-      if(iniChanged()){float c=S.count,hh=S.height,mo=S.monitor,me=S.method,lo=S.lowmem,co=S.compact;loadCfg();if(me!=S.method||lo!=S.lowmem||co!=S.compact)gRestart=true;if(c!=S.count)cap=1e9f;if(mo!=S.monitor)gRestart=true;(void)hh;}{int ow=gW,oh=gH;sizeFor(sw,sh);if(ow!=gW||oh!=gH){initTargets();logMem(L"解像度の変更後");}}
+      if(iniChanged())loadCfg();
+      for(int i=0;i<NK;i++)if(S.*K[i].m!=A.*K[i].m){if(K[i].restart)gRestart=true;if(K[i].m==&Cfg::count)cap=1e9f;}
+      A=S;{int ow=gW,oh=gH;sizeFor(sw,sh);if(ow!=gW||oh!=gH){initTargets();logMem(L"解像度の変更後");}}
       if(!logged&&t-t1>30){logged=true;logMem(L"30秒後");}
       if(!win){RECT o=gMon;findMonitor();if(!EqualRect(&o,&gMon)||!IsWindow(gWnd)||!IsWindow(gDesk.def))gRestart=true;
         if(!gRestart&&!fixOrder()&&++fixes<=5)logf(L"%.1f秒: 重なり順がずれたので直しました",t-t1);
@@ -335,7 +325,7 @@ int WINAPI WinMain(HINSTANCE hi,HINSTANCE,LPSTR,int){
       if(r!=lastHr){lastHr=r;logf(L"%.1f秒: Present 0x%08lX",t-t1,(unsigned long)r);}
       if(r==DXGI_ERROR_DEVICE_REMOVED||r==DXGI_ERROR_DEVICE_RESET){Sleep(2000);gRestart=true;goto end;}
       n++;if(t-stat>2){double f=n/(t-stat),ram,vram;slow=f<fmin(24,S.fps*.75)?slow+1:0;n=0;stat=t;if(slow>2&&cnt>50){cap=cnt*.7f;slow=0;} // 遅ければ粒子を減らす
-        memory(ram,vram);swprintf(nid.szTip,128,tr(L"%ls  %.0ffps %.0f万粒子  RAM %.0fMB / VRAM %.0fMB"),tr(Scenes[(int)S.scene]),f,cnt,ram,vram);Shell_NotifyIconW(NIM_MODIFY,&nid);if(win){wprintf(L"%ls\n",nid.szTip);fflush(stdout);}}
+        memory(ram,vram);swprintf(nid.szTip,128,tr(L"%ls  %.0ffps %.0f万粒子  RAM %.0fMB / VRAM %.0fMB"),tr(oScene[(int)S.scene].name),f,cnt,ram,vram);Shell_NotifyIconW(NIM_MODIFY,&nid);if(win){wprintf(L"%ls\n",nid.szTip);fflush(stdout);}}
       next+=1/S.fps;t=now();if(next<t)next=t;
       LARGE_INTEGER due;due.QuadPart=-(LONGLONG)((next-t)*1e7)-1;SetWaitableTimer(tm,&due,0,0,0,FALSE);MsgWaitForMultipleObjects(1,&tm,FALSE,1000,QS_ALLINPUT);
     }else MsgWaitForMultipleObjects(0,0,FALSE,250,QS_ALLINPUT);

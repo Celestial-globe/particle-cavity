@@ -47,7 +47,7 @@ The program reads what your speakers or headphones are playing. It does not use 
 
 ## Settings
 
-The first run creates `settings.ini` beside the program. Save the file and changes apply at once. If you find a shape you like, note its `shape` number to get it back.
+Every setting is in both the menu and `settings.ini`, which the first run creates beside the program. The menu offers common values. The file accepts anything in the range noted there, and changes apply when you save it. If you find a shape you like, note its `shape` number to get it back.
 
 To make it lighter:
 
