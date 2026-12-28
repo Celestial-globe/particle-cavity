@@ -12,7 +12,7 @@ static const wchar_t*const EN[][2]={
 {L"見た目と動き",L"Look and motion"},{L"画質と負荷",L"Quality and load"},{L"システム",L"System"},{L"すべて初期値に戻す",L"Reset all settings"},{L"すべての設定を初期値に戻しますか？",L"Reset every setting to its default?"},
 {L"%d: %ls (現在は%d)",L"%d: %ls (now using %d)"},{L"レイヤーウィンドウ",L"Layered window"},{L"WorkerWの子",L"Child of WorkerW"},{L"従来方式",L"Classic"},
 {L"; 粒子の空洞 設定。保存すると動作中でもすぐ反映されます\r\n[settings]\r\n",L"; Particle Cavity settings. Changes apply as soon as you save this file\r\n[settings]\r\n"},
-{L"粒子の空洞",L"Particle Cavity"},{L"空洞共振",L"Cavity Resonance"},{L"事象の地平線",L"Event Horizon"},{L"網の回廊",L"Web Corridor"},{L"年輪の繊維",L"Fiber Rings"},{L"黒い太陽",L"Black Sun"},{L"火の輪",L"Ring of Fire"},{L"天球儀",L"Celestial Globe"},{L"フラクタルの炎",L"Fractal Flame"},{L"奇妙なアトラクター",L"Strange Attractor"},
+{L"粒子の空洞",L"Particle Cavity"},{L"空洞共振",L"Cavity Resonance"},{L"事象の地平線",L"Event Horizon"},{L"網の回廊",L"Web Corridor"},{L"年輪の繊維",L"Fiber Rings"},{L"黒い太陽",L"Black Sun"},{L"火の輪",L"Ring of Fire"},{L"天球儀",L"Celestial Globe"},{L"フラクタルの炎",L"Fractal Flame"},{L"奇妙なアトラクター",L"Strange Attractor"},{L"極彩の銀河群",L"Prismatic Galaxies"},
 {L"プロファイルの標準",L"Profile default"},{L"金と紫",L"Gold and violet"},{L"氷",L"Ice"},{L"火",L"Fire"},{L"白黒",L"Monochrome"},{L"翡翠",L"Jade"},{L"桜",L"Cherry blossom"},{L"深海",L"Deep sea"},{L"ネオン",L"Neon"},
 {L"プロファイル",L"Profile"},{L"配色",L"Palette"},{L"自動で切り替え",L"Change automatically"},{L"変えない",L"Never"},{L"一時停止",L"Pause"},{L"別の形",L"New shape"},{L"粒子数",L"Particles"},{L"フレームレート",L"Frame rate"},{L"解像度 (短辺)",L"Resolution (shorter side)"},
 {L"自動",L"Auto"},{L"表示方式 (壁紙が見えないとき)",L"Display method (if you can't see the wallpaper)"},
@@ -24,7 +24,7 @@ static const wchar_t*const EN[][2]={
 {L"起動時のデスクトップ:",L"Desktop at start:"},{L"貼り付け後のデスクトップ:",L"Desktop after attaching:"},{L"5秒後のデスクトップ:",L"Desktop after 5 s:"},{L"層の作成を依頼: 応答=%d, 待ち=%dms, WorkerW=%p",L"Requested wallpaper layer: reply=%d, waited=%dms, WorkerW=%p"},
 {L"構造=%ls, 設定=%d, 方式=%d",L"Layout=%ls, setting=%d, method=%d"},{L"新 (24H2以降)",L"new (24H2 or later)"},{L"従来",L"classic"},{L"レイヤー設定: %d (%lu)",L"Layered attributes: %d (%lu)"},{L"貼り付け先 %p: 結果=%p (%lu)",L"Attach to %p: result=%p (%lu)"},{L"配置に失敗 (%lu)",L"Positioning failed (%lu)"},
 {L"%.1f秒: 重なり順がずれたので直しました",L"%.1f s: fixed the window order"},{L"%.1f秒: Present 0x%08lX",L"%.1f s: Present 0x%08lX"},
-{L"粒子の空洞 1.1.0 / Windows %lu.%lu.%lu / モニター (%ld,%ld)-(%ld,%ld) / 描画 %dx%d",L"Particle Cavity 1.1.0 / Windows %lu.%lu.%lu / monitor (%ld,%ld)-(%ld,%ld) / rendering %dx%d"},
+{L"粒子の空洞 1.2.0 / Windows %lu.%lu.%lu / モニター (%ld,%ld)-(%ld,%ld) / 描画 %dx%d",L"Particle Cavity 1.2.0 / Windows %lu.%lu.%lu / monitor (%ld,%ld)-(%ld,%ld) / rendering %dx%d"},
 {L"音に反応",L"React to sound"},{L"反応しない",L"Off"},{L"標準",L"Normal"},{L"強い",L"Strong"},
 {L"音声の出力先を取得: 0x%08lX",L"Audio output device: 0x%08lX"},{L"音声の読み取り: 0x%08lX (%dHz, %dch)",L"Audio capture: 0x%08lX (%d Hz, %d ch)"},
 };

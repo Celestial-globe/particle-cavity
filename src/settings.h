@@ -6,7 +6,7 @@ enum Group{TOP,LOOK,LOAD,SYSTEM};
 struct Opt{float v;const wchar_t*name;};   // メニューの選択肢。nameが0なら数値をそのまま出す
 struct Key{const wchar_t*k;float Cfg::*m;float def,lo,hi;const wchar_t*label,*note;Group g;const Opt*o;int n;const wchar_t*unit;bool restart;};
 #define O(name,...) static const Opt name[]={__VA_ARGS__}
-O(oScene,{0,L"空洞共振"},{1,L"事象の地平線"},{2,L"網の回廊"},{3,L"年輪の繊維"},{4,L"黒い太陽"},{5,L"火の輪"},{6,L"天球儀"},{7,L"フラクタルの炎"},{8,L"奇妙なアトラクター"});
+O(oScene,{0,L"空洞共振"},{1,L"事象の地平線"},{2,L"網の回廊"},{3,L"年輪の繊維"},{4,L"黒い太陽"},{5,L"火の輪"},{6,L"天球儀"},{7,L"フラクタルの炎"},{8,L"奇妙なアトラクター"},{9,L"極彩の銀河群"});
 O(oPal,{0,L"プロファイルの標準"},{1,L"金と紫"},{2,L"氷"},{3,L"火"},{4,L"白黒"},{5,L"翡翠"},{6,L"桜"},{7,L"深海"},{8,L"ネオン"});
 O(oCycle,{0,L"変えない"},{1},{5},{15},{30},{60});
 O(oAudio,{0,L"反応しない"},{.5f,L"弱い"},{1,L"標準"},{2,L"強い"});
@@ -26,7 +26,7 @@ O(oLang,{0,L"自動"},{1,L"日本語"},{2,L"English"});
 #define N(a) a,(int)(sizeof a/sizeof*a)
 // 選択肢が0個で範囲が0〜1の項目は、チェックの入り切りになる
 static const Key K[]={
- {L"scene",&Cfg::scene,0,0,8,L"プロファイル",L"プロファイル",TOP,N(oScene)},
+ {L"scene",&Cfg::scene,0,0,9,L"プロファイル",L"プロファイル",TOP,N(oScene)},
  {L"palette",&Cfg::palette,0,0,8,L"配色",L"配色",TOP,N(oPal)},
  {L"shape",&Cfg::shape,4,1,9999,L"形の番号",L"形の番号",TOP,0,0},
  {L"audio",&Cfg::audio,0,0,2,L"音に反応",L"PCで鳴っている音への反応の強さ",TOP,N(oAudio)},

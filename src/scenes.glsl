@@ -119,3 +119,36 @@ void scene8(){ if(rnd()<.07){ dust(0.,.5); return; }
   vec2 p=vec2(rnd(),rnd())*2.-1.,q=p; for(int i=0;i<30;i++){ q=p; p=vec2(sin(a*p.y)+c*cos(a*p.x),sin(b*p.x)+d*cos(b*p.y)); }
   float v=length(p-q)*.36; float o=t*.015; vec2 z=p*.50*H*warp; put(z*vec2(1.25,.92),v<.5?mix(VIOLET,WHITE,v*2.):mix(WHITE,GOLD,min(v*2.-1.,1.)),.50);
 }
+// 9 極彩の銀河群: 虹色の渦巻銀河、ガスの網、光条の星
+vec3 hue(float h){ h=fract(h); vec3 a=.5+.5*cos(TAU*(h+vec3(0.,.67,.33))); a=a*a*vec3(1.,.85,1.15)+.03; // 標準の配色では虹の全色、ほかの配色ではその3色をめぐる
+  float x=h*3.; vec3 b=x<1.?mix(GOLD,VIOLET,x):(x<2.?mix(VIOLET,WHITE,x-1.):mix(WHITE,GOLD,x-2.)); return mix(b,a,aux.y); }
+vec2 star9(float j,float y){ return vec2((h1(j)-.5)*5.6,(h1(j+200.)-.5)*y); }
+void scene9(){
+  float k=rnd(),t=time;
+  if(k<.45){ float j=floor(130.*pow(rnd(),2.1)),big=exp(-j*.16),R=(.030+.050*h1(j+100.)+.36*big)*H*(1.+.28*aud.x*h1(j+150.));
+    vec2 c=star9(j+300.,2.2); if(j<4.)c=vec2((j-1.5)*.82+(h1(j+300.)-.5)*.45,(h1(j+500.)-.5)*1.05); c+=.03*vec2(sin(t*.05+j),cos(t*.043+j*2.));
+    float kind=h1(j+700.),inc=.22+.75*h1(j+800.),o=h1(j+900.)*TAU,sg=h1(j+1000.)<.5?-1.:1.,h0=h1(j+1100.),spin=t*(.05+.10*h1(j+1200.))*sg; vec2 p; vec3 c3; float w;
+    float u=rnd();
+    if(u<.13){ p=g2()*.075; float l=length(p); c3=mix(vec3(1.,1.,1.),hue(h0+.08),clamp(l*5.,0.,1.)); w=.8; } // 中心のふくらみ
+    else if(kind<.72){ // 渦巻き
+      float n=2.+floor(h1(j+1300.)*3.),arm=floor(rnd()*n),x=pow(rnd(),.62),wind=(2.4+2.6*h1(j+1400.))*warp*(1.+.5*aud.y),d=gauss()*(.13+.16*x); if(rnd()<.42)d=gauss()*.75;
+      float knot=h1(floor(x*26.)+arm*40.+j*131.+2000.); x*=1.+gauss()*.012; float a=arm/n*TAU+sg*wind*log(x+.10)+d+spin;
+      p=pol(a,x)*(1.+.03*gauss()); p+=curl(p*4.5+j*3.)*.045*x; p+=curl(p*13.+j)*.012; float cl=exp(-d*d*26.); c3=mix(hue(h0+.30*x+.10*d),vec3(1.,1.,1.),.45*cl*step(.80,knot)); w=(.30+.95*cl*(.25+knot*knot))*(1.2-x); }
+    else if(kind<.86){ // だ円銀河
+      float x=ex()*.24; p=pol(TAU*rnd(),x); inc=.55+.4*h1(j+800.); c3=mix(vec3(1.,1.,1.),hue(h0+x*.35),min(x*3.,1.)); w=.6; }
+    else { // 真横から見た円盤
+      float x=gauss()*.42; p=vec2(x,gauss()*.05*exp(-x*x*3.)+gauss()*.012); inc=1.; if(abs(p.y)<.010&&abs(x)>.05&&rnd()<.85)return; c3=mix(hue(h0),hue(h0+.22),min(abs(x)*1.4,1.)); w=.75; }
+    p.y*=inc; put(c+rot(p,o)*R,c3,w*(.85+1.2*big)*(1.+.6*aux.x)); }
+  else if(k<.86){ // ガスの幕: 平面をノイズの勾配で折り畳む。重なった所が光る
+    vec2 q=vec2((rnd()-.5)*6.2,(rnd()-.5)*3.),s0=vec2(t*.010,-t*.007),e=rot(q,.62); e+=curl(e*1.3+3.)*.20+curl(e*2.9+31.)*.055; // 先にねじって格子の向きを消す
+    vec3 n=nz(e*1.2+s0),m=nz(rot(e,1.1)*2.7-s0*1.5+7.),o=nz(rot(e,2.3)*6.7+s0*2.+13.);
+    vec2 p=q+(rot(n.yz,-.62)*(.200+.05*aud.x)+rot(m.yz,-1.72)*(.066+.03*aud.y)+rot(o.yz,-2.92)*(.0125+.012*aud.z))*warp;
+    float den=n.x*.6+m.x*.4; if(rnd()>smoothstep(.22,.70,den)*.96+.04)return; vec2 g=g2();
+    put(p+g*.0012,hue(n.x*1.05+q.x*.13+.20*m.x+h1(5.)),.34+.85*smoothstep(.42,.80,den)); }
+  else if(k<.925){ // 光条のある星
+    float j=floor(90.*pow(rnd(),1.6)),b=pow(h1(j+3000.),3.)+(j<7.?.7:0.); vec2 c=star9(j+3300.,2.2); float u=rnd(),L=(.008+.085*b)*(1.+1.4*aud.w); vec2 p;
+    if(u<.35)p=g2()*(.0012+.0022*b); else { float x=ex()*.33,r=(floor(rnd()*6.)*TAU/6.)+.26; p=pol(r,x*L)+g2()*.0006; }
+    float tw=.65+.35*sin(t*(1.+3.*h1(j+3600.))+j); put(c+p,mix(vec3(1.,1.,1.),hue(h1(j+3900.)),u<.35?.15:.65),(.25+.75*b)*tw); }
+  else { // 遠くの星と銀河
+    float j=floor(rnd()*5200.),z=h1(j+20000.); vec2 g=g2(); put(star9(j+5000.,2.4)+g*(.0009+.0030*step(.93,z)),mix(vec3(1.,1.,1.),hue(h1(j+15000.)),.35+.6*z),.30+1.1*z*z*z*z); }
+}

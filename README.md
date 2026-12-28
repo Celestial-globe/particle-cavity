@@ -4,10 +4,10 @@
 
 A small animated wallpaper for Windows. Your GPU works out where two million particles are on every frame and builds the picture from how many land on each pixel. There are no image or video files inside.
 
-![The nine profiles](docs/profiles.en.jpg)
+![The ten profiles](docs/profiles.en.jpg)
 
-- One `.exe` of about 450 KB. No installer, browser engine or runtime.
-- Nine profiles, eight palettes and 9,999 shape numbers.
+- One `.exe` of about 530 KB. No installer, browser engine or runtime.
+- Ten profiles, eight palettes and 9,999 shape numbers.
 - Can change shape with the sound your PC is playing.
 - Sits behind your desktop icons, including on Windows 11 24H2 and later.
 - Stops drawing while a full-screen or maximized window hides it, or while the PC is locked.
@@ -36,6 +36,7 @@ To remove it, turn off **Start with Windows**, choose **Exit** and delete the fo
 | 6 | Celestial Globe | Orbits and lines of force |
 | 7 | Fractal Flame | An iterated function system, different for every shape number |
 | 8 | Strange Attractor | Silky sheets, different for every shape number |
+| 9 | Prismatic Galaxies | Spiral galaxies, veils of gas and spiked stars in every color. Fills an ultrawide screen |
 
 ## Sound
 
@@ -92,7 +93,7 @@ x86_64-w64-mingw32-g++ -O2 -static hc.cpp -o hc.exe -ld3dcompiler_47
 
 ## Wallpaper Engine version
 
-`web/` holds a web wallpaper with the same nine profiles and sound reaction, using WebGL2. It runs in Chrome but has not been tested inside Wallpaper Engine yet.
+`web/` holds a web wallpaper with the same ten profiles and sound reaction, using WebGL2. It runs in Chrome but has not been tested inside Wallpaper Engine yet.
 
 ## Credits
 

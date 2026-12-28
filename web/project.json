@@ -57,6 +57,10 @@
           {
             "label": "user_scene_8",
             "value": "8"
+          },
+          {
+            "label": "user_scene_9",
+            "value": "9"
           }
         ]
       },
@@ -253,6 +257,7 @@
         "user_scene_6": "Celestial Globe",
         "user_scene_7": "Fractal Flame",
         "user_scene_8": "Strange Attractor",
+        "user_scene_9": "Prismatic Galaxies",
         "user_scene": "Profile",
         "user_palette_0": "Profile default",
         "user_palette_1": "Gold and violet",
@@ -287,6 +292,7 @@
         "user_scene_6": "天球儀",
         "user_scene_7": "フラクタルの炎",
         "user_scene_8": "奇妙なアトラクター",
+        "user_scene_9": "極彩の銀河群",
         "user_scene": "プロファイル",
         "user_palette_0": "プロファイルの標準",
         "user_palette_1": "金と紫",

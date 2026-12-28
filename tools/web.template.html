@@ -19,7 +19,7 @@ window.wallpaperPropertyListener={
   applyGeneralProperties(p){if(p.fps)fps=p.fps}
 };
 // Main, bright and side color
-const DEF=[[[1,.5,.36],[.96,.98,1],[.16,.7,.78]],[[1,.62,.28],[1,.96,.9],[.62,.74,1]],[[1,.8,.5],[.9,.97,1],[.32,.62,.86]],[[1,.42,.14],[.86,.95,.42],[.16,.8,.72]],[[.85,.85,.88],[1,1,1],[.62,.66,.74]],[[1,.52,.13],[1,.93,.78],[.72,.3,.12]],[[.95,.7,.36],[1,.93,.82],[.7,.62,.54]],[[1,.6,.22],[1,.92,.78],[.4,.52,.72]],[[1,.56,.36],[1,.95,.92],[.36,.5,1]]];
+const DEF=[[[1,.5,.36],[.96,.98,1],[.16,.7,.78]],[[1,.62,.28],[1,.96,.9],[.62,.74,1]],[[1,.8,.5],[.9,.97,1],[.32,.62,.86]],[[1,.42,.14],[.86,.95,.42],[.16,.8,.72]],[[.85,.85,.88],[1,1,1],[.62,.66,.74]],[[1,.52,.13],[1,.93,.78],[.72,.3,.12]],[[.95,.7,.36],[1,.93,.82],[.7,.62,.54]],[[1,.6,.22],[1,.92,.78],[.4,.52,.72]],[[1,.56,.36],[1,.95,.92],[.36,.5,1]],[[1,.3,.7],[1,1,1],[.2,.7,1]]];
 const PAL=[[[1,.64,.19],[1,.97,.93],[.53,.47,1]],[[.55,.86,1],[.95,.99,1],[.25,.45,.95]],[[1,.38,.07],[1,.88,.6],[.8,.12,.08]],[[.8,.8,.8],[1,1,1],[.55,.55,.55]],[[.95,.85,.45],[.9,1,.94],[.12,.72,.5]],[[1,.52,.66],[1,.95,.96],[.62,.45,.8]],[[.1,.7,.72],[.8,.97,1],[.1,.25,.75]],[[1,.2,.62],[.98,.96,1],[.1,.85,1]]];
 
 // Sound: Wallpaper Engine sends 64 levels per channel, low to high, about 30 times a second
@@ -64,7 +64,7 @@ void main(){vec3 c=texelFetch(a,ivec2(gl_FragCoord.xy),0).rgb*gain;float l=max(c
     g.bindTexture(g.TEXTURE_2D,null);g.bindFramebuffer(g.FRAMEBUFFER,fb);g.enable(g.BLEND);g.blendColor(keep,keep,keep,keep);g.blendFunc(g.ZERO,g.CONSTANT_COLOR);g.useProgram(fade.p);g.drawArrays(g.TRIANGLES,0,3);
     g.blendFunc(g.ONE,g.ONE);g.useProgram(A.p);const f={time,zoom:S.zoom,warp:S.warp,H:S.hole,seed:Math.max(1,Math.round(S.shape)),pull:P.pull,add:1-keep};for(const k in f)g.uniform1f(A.u(k),f[k]);
     g.uniform2f(A.u('res'),W,H);g.uniform2f(A.u('ptr'),P.x,P.y);g.uniform3fv(A.u('col'),(S.palette?PAL[S.palette-1]:DEF[S.scene]).flat());
-    g.uniform4fv(A.u('aud'),au.band.map(x=>x*a));g.uniform4f(A.u('aux'),au.beat*a,0,0,(t-au.push)/.05);g.uniform4fv(A.u('hist'),au.hist.map(x=>x*a));
+    g.uniform4fv(A.u('aud'),au.band.map(x=>x*a));g.uniform4f(A.u('aux'),au.beat*a,S.palette?0:1,0,(t-au.push)/.05);g.uniform4fv(A.u('hist'),au.hist.map(x=>x*a));
     g.drawArrays(g.POINTS,0,N);g.disable(g.BLEND);
     g.bindFramebuffer(g.FRAMEBUFFER,null);g.useProgram(show.p);g.bindTexture(g.TEXTURE_2D,tex);g.uniform1i(show.u('a'),0);const m=Math.min(W,H);g.uniform1f(show.u('gain'),S.expo*1.25*m*m/(N*S.zoom*S.zoom));g.drawArrays(g.TRIANGLES,0,3);
     sync=g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0);g.flush()};
@@ -73,7 +73,7 @@ void main(){vec3 c=texelFetch(a,ivec2(gl_FragCoord.xy),0).rgb*gain;float l=max(c
   const frame=now=>{
     if(dead)return;requestAnimationFrame(frame);wait+=Math.min(1,(now-prev)/1000);prev=now;const step=1/fps;if(wait<step-.001||!innerWidth||busy())return;wait%=step; // follow the user's FPS setting
     const dt=Math.min(.1,(now-last)/1000);last=now;listen(now/1000,dt);time+=dt*S.speed*1.6*(1+.6*S.audio*(au.band[0]+au.band[1]));
-    if(!S.cycle)turn=now;else if(now-turn>S.cycle*6e4){turn=now;S.scene=(S.scene+1+Math.floor(Math.random()*8))%9;S.shape=1+Math.floor(Math.random()*9999)}
+    if(!S.cycle)turn=now;else if(now-turn>S.cycle*6e4){turn=now;S.scene=(S.scene+1+Math.floor(Math.random()*9))%10;S.shape=1+Math.floor(Math.random()*9999)}
     const on=now-P.last<1800?S.gravity:0;P.pull+=(on-P.pull)*Math.min(1,dt*(on?4:1.2));if(P.tx!==undefined){const k=Math.min(1,dt*7);P.x+=(P.tx-P.x)*k;P.y+=(P.ty-P.y)*k}
     const N=Math.round(Math.min(S.count,cap)*1e6);draw(N,now/1000);n++;
     if(now-t0>2000){const f=n*1000/(now-t0);slow=now-t0<4000&&f<Math.min(24,fps*.75)?slow+1:0;n=0;t0=now;$('info').textContent=`${Math.round(f)} fps / ${(N/1e6).toFixed(2)}M`;

@@ -55,11 +55,11 @@ static void loadCfg(){
 }
 
 // ---- プロファイルと配色 ----
-static const struct{const BYTE*p;SIZE_T n;}VS[]={{scene0_,sizeof scene0_},{scene1_,sizeof scene1_},{scene2_,sizeof scene2_},{scene3_,sizeof scene3_},{scene4_,sizeof scene4_},{scene5_,sizeof scene5_},{scene6_,sizeof scene6_},{scene7_,sizeof scene7_},{scene8_,sizeof scene8_}};
-static const int NS=9;static int gScene=-1;
+static const struct{const BYTE*p;SIZE_T n;}VS[]={{scene0_,sizeof scene0_},{scene1_,sizeof scene1_},{scene2_,sizeof scene2_},{scene3_,sizeof scene3_},{scene4_,sizeof scene4_},{scene5_,sizeof scene5_},{scene6_,sizeof scene6_},{scene7_,sizeof scene7_},{scene8_,sizeof scene8_},{scene9_,sizeof scene9_}};
+static const int NS=10;static int gScene=-1;
 // 0番はプロファイル別の標準。各配色は 主役 / 明部 / 脇役 の3色
 static const float PalDef[NS][3][3]={{{1,.50f,.36f},{.96f,.98f,1},{.16f,.70f,.78f}},{{1,.62f,.28f},{1,.96f,.90f},{.62f,.74f,1}},{{1,.80f,.50f},{.90f,.97f,1},{.32f,.62f,.86f}},{{1,.42f,.14f},{.86f,.95f,.42f},{.16f,.80f,.72f}},
- {{.85f,.85f,.88f},{1,1,1},{.62f,.66f,.74f}},{{1,.52f,.13f},{1,.93f,.78f},{.72f,.30f,.12f}},{{.95f,.70f,.36f},{1,.93f,.82f},{.70f,.62f,.54f}},{{1,.60f,.22f},{1,.92f,.78f},{.40f,.52f,.72f}},{{1,.56f,.36f},{1,.95f,.92f},{.36f,.50f,1}}};
+ {{.85f,.85f,.88f},{1,1,1},{.62f,.66f,.74f}},{{1,.52f,.13f},{1,.93f,.78f},{.72f,.30f,.12f}},{{.95f,.70f,.36f},{1,.93f,.82f},{.70f,.62f,.54f}},{{1,.60f,.22f},{1,.92f,.78f},{.40f,.52f,.72f}},{{1,.56f,.36f},{1,.95f,.92f},{.36f,.50f,1}},{{1,.30f,.70f},{1,1,1},{.20f,.70f,1}}};
 static const float Pal[8][3][3]={{{1,.64f,.19f},{1,.97f,.93f},{.53f,.47f,1}},{{.55f,.86f,1},{.95f,.99f,1},{.25f,.45f,.95f}},{{1,.38f,.07f},{1,.88f,.60f},{.80f,.12f,.08f}},{{.80f,.80f,.80f},{1,1,1},{.55f,.55f,.55f}},
  {{.95f,.85f,.45f},{.90f,1,.94f},{.12f,.72f,.50f}},{{1,.52f,.66f},{1,.95f,.96f},{.62f,.45f,.80f}},{{.10f,.70f,.72f},{.80f,.97f,1},{.10f,.25f,.75f}},{{1,.20f,.62f},{.98f,.96f,1},{.10f,.85f,1}}};
 #include "audio.h"
@@ -138,7 +138,7 @@ static void useScene(){ // 使うシェーダーだけを持つ
 }
 static HRESULT draw(double t,UINT N,float px,float py,float pull,bool present=true){
   CB c={};c.res[0]=(float)gW;c.res[1]=(float)gH;c.ptr[0]=px;c.ptr[1]=py;c.time=(float)t;c.zoom=S.zoom;c.warp=S.warp;c.hole=S.hole;c.seed=floorf(S.shape);c.pull=pull;
-  float m=(float)min(gW,gH),keep=S.keep/100;c.gain=S.expo*1.25f*m*m/(N*S.zoom*S.zoom);c.add=1-keep;useScene();
+  float m=(float)min(gW,gH),keep=S.keep/100;c.gain=S.expo*1.25f*m*m/(N*S.zoom*S.zoom);c.add=1-keep;useScene();c.aux[1]=S.palette?0.f:1.f; // 標準の配色では、銀河群が虹の全色を使う
   if(S.audio>0){for(int i=0;i<4;i++)c.aud[i]=gAudio.band[i]*S.audio;c.aux[0]=gAudio.beat*S.audio;c.aux[3]=(float)((gAudio.last-gAudio.push)/.05);for(int i=0;i<32;i++)c.hist[i]=gAudio.hist[i]*S.audio;}
   for(int i=0;i<3;i++)for(int k=0;k<3;k++)c.col[i][k]=S.palette?Pal[(int)S.palette-1][i][k]:PalDef[gScene][i][k];
   cx->UpdateSubresource(cb,0,0,&c,0,0);
@@ -286,7 +286,7 @@ int WINAPI WinMain(HINSTANCE hi,HINSTANCE,LPSTR,int){
   findMonitor();int sw=gMon.right-gMon.left,sh=gMon.bottom-gMon.top;
   if(win){sw=960;sh=600;}sizeFor(sw,sh);
   OSVERSIONINFOW os={sizeof os};typedef LONG(WINAPI*Rv)(OSVERSIONINFOW*);if(Rv rv=(Rv)(void*)GetProcAddress(GetModuleHandleW(L"ntdll.dll"),"RtlGetVersion"))rv(&os);
-  logf(L"粒子の空洞 1.1.0 / Windows %lu.%lu.%lu / モニター (%ld,%ld)-(%ld,%ld) / 描画 %dx%d",os.dwMajorVersion,os.dwMinorVersion,os.dwBuildNumber,gMon.left,gMon.top,gMon.right,gMon.bottom,gW,gH);
+  logf(L"粒子の空洞 1.2.0 / Windows %lu.%lu.%lu / モニター (%ld,%ld)-(%ld,%ld) / 描画 %dx%d",os.dwMajorVersion,os.dwMinorVersion,os.dwBuildNumber,gMon.left,gMon.top,gMon.right,gMon.bottom,gW,gH);
   if(win)gMethod=S.method==1?1:2;else prepare();
   for(;;){
     gWnd=CreateWindowExW((win?0:WS_EX_NOACTIVATE|WS_EX_TOOLWINDOW)|(gMethod==1?WS_EX_NOREDIRECTIONBITMAP:0),L"PCav",L"粒子の空洞",win?WS_POPUP|WS_VISIBLE:WS_POPUP,gMon.left,gMon.top,sw,sh,0,0,hi,0);
